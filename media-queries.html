@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CSS Media Queries – Day 02</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    /* ════════════════════════════════════════
+       CSS CUSTOM PROPERTIES
+    ════════════════════════════════════════ */
+    :root {
+      --bg: #faf9f6;
+      --ink: #1a1a1a;
+      --muted: #888;
+      --border: #e5e3dc;
+      --surface: #fff;
+      --accent: #16a34a;    /* green */
+      --accent2: #ea580c;   /* orange */
+      --accent3: #2563eb;   /* blue */
+      --radius: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    /* ════════════════════════════════════════
+       TOP BAR
+    ════════════════════════════════════════ */
+    .topbar {
+      background: var(--ink);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+    }
+    .topbar-logo { font-family: 'Syne', sans-serif; font-weight: 800; }
+    .topbar-sub  { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: #888; }
+
+    /* ════════════════════════════════════════
+       PAGE WRAPPER
+    ════════════════════════════════════════ */
+    .page { max-width: 1100px; margin: 0 auto; padding: 3rem 1.5rem; }
+
+    /* ════════════════════════════════════════
+       SECTION HEADERS
+    ════════════════════════════════════════ */
+    .section-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+    .section-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .section-sep {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 3.5rem 0;
+    }
+
+    /* ════════════════════════════════════════
+       CODE BLOCK STYLE
+    ════════════════════════════════════════ */
+    .code-block {
+      background: #111;
+      border-radius: var(--radius);
+      padding: 1.2rem 1.5rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      color: #e4e4e7;
+      line-height: 1.9;
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+    }
+    .code-block .kw  { color: #22d3ee; }   /* keyword */
+    .code-block .val { color: #4ade80; }   /* value */
+    .code-block .cmt { color: #6b7280; font-style: italic; }  /* comment */
+    .code-block .sel { color: #f9a8d4; }   /* selector */
+    .code-block .prop{ color: #fbbf24; }   /* property */
+
+    /* ════════════════════════════════════════
+       BREAKPOINT BADGE STRIP
+    ════════════════════════════════════════ */
+    .bp-strip {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .bp-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 20px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .bp-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .bp-badge.mobile    .bp-dot { background: var(--accent2); }
+    .bp-badge.tablet    .bp-dot { background: var(--accent3); }
+    .bp-badge.desktop   .bp-dot { background: var(--accent);  }
+    .bp-badge.widescreen .bp-dot { background: #9333ea; }
+
+    /* ════════════════════════════════════════
+       EXAMPLE 1 — RESPONSIVE NAVBAR
+       Demonstrates: @media (max-width: 768px)
+    ════════════════════════════════════════ */
+    .demo-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .demo-label {
+      background: var(--ink);
+      color: #aaa;
+      padding: 0.4rem 1rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .demo-label span { color: var(--accent); }
+
+    /* Responsive Navbar */
+    .resp-nav {
+      background: #1e3a5f;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .resp-nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; color: #fff; font-size: 1.1rem; }
+    .resp-nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .resp-nav-links a { color: #93c5fd; text-decoration: none; font-size: 0.85rem; }
+    .resp-nav-burger { display: none; background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+
+    /* Mobile nav */
+    .resp-nav-mobile { display: none; background: #162d4a; padding: 1rem 1.5rem; flex-direction: column; gap: 0.8rem; }
+    .resp-nav-mobile.open { display: flex; }
+    .resp-nav-mobile a { color: #93c5fd; text-decoration: none; font-size: 0.9rem; padding: 0.4rem 0; border-bottom: 1px solid #1e3a5f; }
+
+    /* ════════════════════════════════════════
+       EXAMPLE 2 — RESPONSIVE GRID LAYOUT
+       Demonstrates: @media breakpoints changing column count
+    ════════════════════════════════════════ */
+    .resp-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1.5rem;
+      background: #f0f4f8;
+    }
+    .resp-grid-item {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 1.2rem;
+      text-align: center;
+      /* Default: 4 per row */
+      flex: 1 1 calc(25% - 0.75rem);
+      min-width: 120px;
+    }
+    .resp-grid-item .gi-icon { font-size: 1.5rem; }
+    .resp-grid-item .gi-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.4rem; font-family: 'IBM Plex Mono', monospace; }
+
+    /* ════════════════════════════════════════
+       EXAMPLE 3 — TYPOGRAPHY SCALING
+       Demonstrates: @media changing font-sizes
+    ════════════════════════════════════════ */
+    .typo-demo {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+    }
+    .typo-headline {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      /* Desktop: large */
+      font-size: clamp(2rem, 5vw, 4rem);
+      line-height: 1.1;
+      letter-spacing: -1px;
+    }
+    .typo-body {
+      font-size: clamp(0.85rem, 2vw, 1.05rem);
+      color: var(--muted);
+      margin-top: 0.8rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .typo-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      background: #f0fdf4;
+      color: var(--accent);
+      border: 1px solid #bbf7d0;
+      padding: 0.25rem 0.7rem;
+      border-radius: 20px;
+      margin-top: 1rem;
+      display: inline-block;
+    }
+
+    /* ════════════════════════════════════════
+       EXAMPLE 4 — SIDEBAR → STACKS ON MOBILE
+       Demonstrates: @media flex-direction change
+    ════════════════════════════════════════ */
+    .resp-layout {
+      display: flex;
+      flex-wrap: wrap;
+      background: #f8f8f8;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .resp-sidebar {
+      width: 200px;
+      background: #1a1a2e;
+      color: #fff;
+      padding: 1.5rem 1.2rem;
+      flex-shrink: 0;
+    }
+    .resp-sidebar h4 { font-family: 'Syne', sans-serif; font-size: 0.8rem; color: #888; margin-bottom: 1rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .resp-sidebar a { display: block; color: #a5b4fc; font-size: 0.82rem; text-decoration: none; padding: 0.4rem 0; border-bottom: 1px solid #2a2a4a; }
+    .resp-main-content { flex: 1; padding: 1.5rem; min-width: 200px; }
+    .resp-main-content h3 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; margin-bottom: 0.6rem; }
+    .resp-main-content p { font-size: 0.82rem; color: var(--muted); }
+
+    /* ════════════════════════════════════════
+       EXAMPLE 5 — CARDS RESPONSIVE
+    ════════════════════════════════════════ */
+    .resp-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1.5rem;
+      background: #fff;
+    }
+    .resp-card {
+      flex: 1 1 calc(33.333% - 0.67rem);
+      min-width: 200px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem;
+    }
+    .resp-card h4 { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .resp-card p { font-size: 0.78rem; color: var(--muted); }
+
+    /* ════════════════════════════════════════
+       EXAMPLE 6 — PRINT MEDIA QUERY
+    ════════════════════════════════════════ */
+    .print-demo {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+    .print-demo h3 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; margin-bottom: 0.5rem; }
+    .print-demo p  { font-size: 0.82rem; color: var(--muted); }
+    .no-print { background: var(--accent2); color: #fff; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700; display: inline-block; margin-top: 0.8rem; }
+
+    /* ════════════════════════════════════════
+       LIVE BREAKPOINT INDICATOR
+       (Always visible, changes with viewport)
+    ════════════════════════════════════════ */
+    #breakpointIndicator {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--ink);
+      color: #fff;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      z-index: 999;
+      border: 1px solid #333;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.3s;
+    }
+    #bpDot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+
+    /* ════════════════════════════════════════
+       ★★★ ACTUAL CSS MEDIA QUERIES ★★★
+    ════════════════════════════════════════ */
+
+    /* Tablet: ≤ 1024px */
+    @media (max-width: 1024px) {
+      .resp-grid-item {
+        /* 2 per row on tablet */
+        flex: 1 1 calc(50% - 0.5rem);
+      }
+      .resp-sidebar {
+        width: 160px;
+      }
+    }
+
+    /* Mobile: ≤ 768px */
+    @media (max-width: 768px) {
+      /* Nav: hide links, show burger */
+      .resp-nav-links   { display: none; }
+      .resp-nav-burger  { display: block; }
+
+      /* Grid: 1 per row on mobile */
+      .resp-grid-item {
+        flex: 1 1 100%;
+      }
+
+      /* Sidebar layout: stack vertically */
+      .resp-sidebar {
+        width: 100%;
+      }
+
+      /* Cards: 1 per row */
+      .resp-card {
+        flex: 1 1 100%;
+      }
+
+      /* Topbar */
+      .topbar { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+    }
+
+    /* Small mobile: ≤ 480px */
+    @media (max-width: 480px) {
+      .page { padding: 2rem 1rem; }
+      .section-title { font-size: 1.2rem; }
+      .typo-headline { font-size: 1.8rem; }
+    }
+
+    /* Wide screen: ≥ 1400px */
+    @media (min-width: 1400px) {
+      .resp-grid-item {
+        flex: 1 1 calc(12.5% - 0.875rem); /* 8 per row on wide */
+      }
+      .page { max-width: 1300px; }
+    }
+
+    /* Dark mode via prefers-color-scheme */
+    @media (prefers-color-scheme: dark) {
+      .darkmode-demo {
+        background: #1a1a1a;
+        color: #e4e4e7;
+        border-color: #2e2e35;
+      }
+      .darkmode-demo .dm-text { color: #a1a1aa; }
+    }
+
+    /* Print */
+    @media print {
+      .no-print, .topbar, #breakpointIndicator { display: none !important; }
+      body { background: #fff; color: #000; }
+      .page { padding: 0; }
+    }
+
+    /* Landscape orientation */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .topbar { padding: 0.5rem 2rem; }
+    }
+
+    /* High resolution / Retina */
+    @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+      /* Use higher-res assets for retina screens */
+      .retina-note { color: #16a34a; font-weight: 700; }
+    }
+
+    /* ════ MISC ════ */
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+    .tag { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; padding: 0.3rem 0.7rem; border-radius: 4px; }
+    .tag.mq    { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    .tag.usage { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+    .darkmode-demo {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: background 0.3s, color 0.3s;
+    }
+    .darkmode-demo h3 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; margin-bottom: 0.5rem; }
+    .darkmode-demo .dm-text { font-size: 0.82rem; color: #666; }
+
+    .info-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      font-size: 0.82rem;
+      margin-bottom: 1.5rem;
+    }
+    .info-card strong { color: var(--accent2); }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">Day 02 — CSS Media Queries</div>
+  <div class="topbar-sub">Resize the browser window to see breakpoints in action →</div>
+</div>
+
+<!-- LIVE BREAKPOINT INDICATOR -->
+<div id="breakpointIndicator">
+  <div id="bpDot"></div>
+  <span id="bpLabel">Desktop</span>
+  <span id="bpWidth" style="color:#888;"></span>
+</div>
+
+<div class="page">
+
+  <!-- INTRO -->
+  <div style="margin-bottom:2.5rem;">
+    <div class="section-label">CSS Media Queries</div>
+    <h1 class="section-title">Responsive Design — 7 Examples</h1>
+    <p class="section-desc">Media queries let CSS apply different styles based on viewport size, orientation, resolution, and user preferences. <strong>Resize the browser</strong> to see all examples respond live.</p>
+
+    <div class="bp-strip">
+      <div class="bp-badge mobile">    <div class="bp-dot"></div> Mobile &lt;768px</div>
+      <div class="bp-badge tablet">    <div class="bp-dot"></div> Tablet 768–1024px</div>
+      <div class="bp-badge desktop">   <div class="bp-dot"></div> Desktop &gt;1024px</div>
+      <div class="bp-badge widescreen"><div class="bp-dot"></div> Wide &gt;1400px</div>
+    </div>
+
+    <div class="info-card">
+      <strong>How to read media queries:</strong> <code>@media (max-width: 768px) { ... }</code>
+      means: "apply these styles only when viewport width is ≤ 768px."
+    </div>
+  </div>
+
+
+  <!-- ═══ EXAMPLE 1 — NAVBAR ═══ -->
+  <section>
+    <div class="section-label">Example 1</div>
+    <div class="section-title">Responsive Navbar</div>
+    <div class="section-desc">Links visible on desktop → hidden on mobile → burger menu opens a dropdown</div>
+
+    <div class="tag-row">
+      <span class="tag mq">@media (max-width: 768px)</span>
+      <span class="tag usage">display: none / block</span>
+    </div>
+
+    <div class="code-block">
+<span class="cmt">/* Desktop: show nav links */</span>
+<span class="sel">.nav-links</span> { <span class="prop">display</span>: <span class="val">flex</span>; }
+<span class="sel">.burger</span>    { <span class="prop">display</span>: <span class="val">none</span>; }
+
+<span class="cmt">/* Mobile: hide links, show burger */</span>
+<span class="kw">@media</span> (<span class="prop">max-width</span>: <span class="val">768px</span>) {
+  <span class="sel">.nav-links</span> { <span class="prop">display</span>: <span class="val">none</span>; }
+  <span class="sel">.burger</span>    { <span class="prop">display</span>: <span class="val">block</span>; }
+}</div>
+
+    <div class="demo-box">
+      <div class="demo-label">🔴 LIVE DEMO — <span>resize window to see mobile navbar</span></div>
+      <nav class="resp-nav">
+        <div class="resp-nav-logo">MyApp</div>
+        <ul class="resp-nav-links">
+          <li><a href="#">Home</a></li>
+          <li><a href="#">Projects</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+        <button class="resp-nav-burger" id="burgerBtn">☰</button>
+      </nav>
+      <div class="resp-nav-mobile" id="mobileMenu">
+        <a href="#">Home</a>
+        <a href="#">Projects</a>
+        <a href="#">Blog</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-sep"/>
+
+
+  <!-- ═══ EXAMPLE 2 — RESPONSIVE GRID ═══ -->
+  <section>
+    <div class="section-label">Example 2</div>
+    <div class="section-title">Fluid Grid — 4 → 2 → 1 Columns</div>
+    <div class="section-desc">flex-wrap + media queries change item width at each breakpoint</div>
+
+    <div class="tag-row">
+      <span class="tag mq">@media (max-width: 1024px)</span>
+      <span class="tag mq">@media (max-width: 768px)</span>
+      <span class="tag usage">flex: 1 1 calc(N% - gap)</span>
+    </div>
+
+    <div class="code-block">
+<span class="cmt">/* Default: 4 per row */</span>
+<span class="sel">.grid-item</span> { <span class="prop">flex</span>: <span class="val">1 1 calc(25% - 0.75rem)</span>; }
+
+<span class="cmt">/* Tablet: 2 per row */</span>
+<span class="kw">@media</span> (<span class="prop">max-width</span>: <span class="val">1024px</span>) {
+  <span class="sel">.grid-item</span> { <span class="prop">flex</span>: <span class="val">1 1 calc(50% - 0.5rem)</span>; }
+}
+
+<span class="cmt">/* Mobile: 1 per row */</span>
+<span class="kw">@media</span> (<span class="prop">max-width</span>: <span class="val">768px</span>) {
+  <span class="sel">.grid-item</span> { <span class="prop">flex</span>: <span class="val">1 1 100%</span>; }
+}</div>
+
+    <div class="demo-box">
+      <div class="demo-label">🔴 LIVE DEMO — <span>resize window to change column count</span></div>
+      <div class="resp-grid">
+        <div class="resp-grid-item"><div class="gi-icon">☕</div><div class="gi-label">Java</div></div>
+        <div class="resp-grid-item"><div class="gi-icon">🌿</div><div class="gi-label">Spring</div></div>
+        <div class="resp-grid-item"><div class="gi-icon">⚛️</div><div class="gi-label">React</div></div>
+        <div class="resp-grid-item"><div class="gi-icon">🗄️</div><div class="gi-label">MySQL</div></div>
+        <div class="resp-grid-item"><div class="gi-icon">🐳</div><div class="gi-label">Docker</div></div>
+        <div class="resp-grid-item"><div class="gi-icon">⚡</div><div class="gi-label">Redis</div></div>
+        <div class="resp-grid-item"><div class="gi-icon">🔐</div><div class="gi-label">JWT</div></div>
+        <div class="resp-grid-item"><div class="gi-icon">🌐</div><div class="gi-label">REST</div></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-sep"/>
+
+
+  <!-- ═══ EXAMPLE 3 — FLUID TYPOGRAPHY ═══ -->
+  <section>
+    <div class="section-label">Example 3</div>
+    <div class="section-title">Fluid Typography with clamp()</div>
+    <div class="section-desc">Font size smoothly scales between a min and max using <code>clamp()</code> — no breakpoints needed</div>
+
+    <div class="tag-row">
+      <span class="tag mq">clamp(min, preferred, max)</span>
+      <span class="tag usage">font-size: clamp(2rem, 5vw, 4rem)</span>
+    </div>
+
+    <div class="code-block">
+<span class="cmt">/* Old way: separate media queries for each size */</span>
+<span class="sel">h1</span> { <span class="prop">font-size</span>: <span class="val">4rem</span>; }
+<span class="kw">@media</span> (<span class="prop">max-width</span>: <span class="val">768px</span>) { <span class="sel">h1</span> { <span class="prop">font-size</span>: <span class="val">2.5rem</span>; } }
+<span class="kw">@media</span> (<span class="prop">max-width</span>: <span class="val">480px</span>) { <span class="sel">h1</span> { <span class="prop">font-size</span>: <span class="val">1.8rem</span>; } }
+
+<span class="cmt">/* New way: fluid with clamp() — one line does it all! */</span>
+<span class="sel">h1</span> { <span class="prop">font-size</span>: <span class="kw">clamp</span>(<span class="val">2rem</span>, <span class="val">5vw</span>, <span class="val">4rem</span>); }</div>
+
+    <div class="typo-demo">
+      <h2 class="typo-headline">Responsive Typography</h2>
+      <p class="typo-body">This heading smoothly scales from 2rem on mobile to 4rem on desktop using <code>clamp()</code>. No media queries needed! Resize the window.</p>
+      <span class="typo-tag">font-size: clamp(2rem, 5vw, 4rem)</span>
+    </div>
+  </section>
+
+  <hr class="section-sep"/>
+
+
+  <!-- ═══ EXAMPLE 4 — SIDEBAR LAYOUT ═══ -->
+  <section>
+    <div class="section-label">Example 4</div>
+    <div class="section-title">Sidebar → Stacks on Mobile</div>
+    <div class="section-desc">Fixed-width sidebar on desktop, full-width on mobile using <code>flex-wrap</code></div>
+
+    <div class="tag-row">
+      <span class="tag mq">@media (max-width: 768px)</span>
+      <span class="tag usage">width: 100% on mobile</span>
+    </div>
+
+    <div class="code-block">
+<span class="sel">.sidebar</span> { <span class="prop">width</span>: <span class="val">200px</span>; <span class="prop">flex-shrink</span>: <span class="val">0</span>; }
+<span class="sel">.main</span>    { <span class="prop">flex</span>: <span class="val">1</span>; }
+
+<span class="kw">@media</span> (<span class="prop">max-width</span>: <span class="val">768px</span>) {
+  <span class="sel">.sidebar</span> { <span class="prop">width</span>: <span class="val">100%</span>; } <span class="cmt">/* stacks on top */</span>
+  <span class="sel">.main</span>    { <span class="prop">width</span>: <span class="val">100%</span>; }
+}</div>
+
+    <div class="demo-box">
+      <div class="demo-label">🔴 LIVE DEMO — <span>sidebar stacks below 768px</span></div>
+      <div class="resp-layout">
+        <aside class="resp-sidebar">
+          <h4>Menu</h4>
+          <a href="#">Dashboard</a>
+          <a href="#">Projects</a>
+          <a href="#">Settings</a>
+        </aside>
+        <div class="resp-main-content">
+          <h3>Main Content Area</h3>
+          <p>On desktop, the sidebar sits beside the content. On mobile (&lt;768px), it stacks to 100% width and the sidebar appears above the content area.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-sep"/>
+
+
+  <!-- ═══ EXAMPLE 5 — CARDS RESPONSIVE ═══ -->
+  <section>
+    <div class="section-label">Example 5</div>
+    <div class="section-title">Responsive Cards — 3 → 1</div>
+
+    <div class="tag-row">
+      <span class="tag mq">@media (max-width: 768px)</span>
+      <span class="tag usage">flex: 1 1 100%</span>
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-label">🔴 LIVE DEMO — <span>3 columns on desktop, 1 on mobile</span></div>
+      <div class="resp-cards">
+        <div class="resp-card">
+          <h4>Spring Boot</h4>
+          <p>Build production-grade Java backends with Spring Boot 3 and REST APIs.</p>
+        </div>
+        <div class="resp-card">
+          <h4>CSS Flexbox</h4>
+          <p>Powerful 1D layout system for rows and columns with flexible item sizing.</p>
+        </div>
+        <div class="resp-card">
+          <h4>Media Queries</h4>
+          <p>Apply conditional CSS based on viewport, orientation, and device features.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-sep"/>
+
+
+  <!-- ═══ EXAMPLE 6 — DARK MODE ═══ -->
+  <section>
+    <div class="section-label">Example 6</div>
+    <div class="section-title">Dark Mode — prefers-color-scheme</div>
+    <div class="section-desc">Automatically adapts to the user's OS dark/light mode preference</div>
+
+    <div class="code-block">
+<span class="cmt">/* Light mode (default) */</span>
+<span class="sel">.card</span> { <span class="prop">background</span>: <span class="val">#ffffff</span>; <span class="prop">color</span>: <span class="val">#1a1a1a</span>; }
+
+<span class="cmt">/* Dark mode: when OS is set to dark */</span>
+<span class="kw">@media</span> (<span class="prop">prefers-color-scheme</span>: <span class="val">dark</span>) {
+  <span class="sel">.card</span> { <span class="prop">background</span>: <span class="val">#1a1a1a</span>; <span class="prop">color</span>: <span class="val">#e4e4e7</span>; }
+}</div>
+
+    <div class="darkmode-demo">
+      <h3>🌙 Auto Dark Mode Card</h3>
+      <p class="dm-text">This card changes its background and text color based on your OS preference. Switch your system to dark mode to see it change! No JavaScript needed.</p>
+    </div>
+  </section>
+
+  <hr class="section-sep"/>
+
+
+  <!-- ═══ EXAMPLE 7 — PRINT ═══ -->
+  <section>
+    <div class="section-label">Example 7</div>
+    <div class="section-title">Print Media Query</div>
+    <div class="section-desc">Hide navigation, ads, and buttons when the page is printed</div>
+
+    <div class="code-block">
+<span class="kw">@media</span> <span class="val">print</span> {
+  <span class="sel">.navbar, .sidebar, .btn, .ads</span> {
+    <span class="prop">display</span>: <span class="val">none</span> !important;
+  }
+  <span class="sel">body</span> { <span class="prop">background</span>: <span class="val">#fff</span>; <span class="prop">color</span>: <span class="val">#000</span>; }
+  <span class="sel">a::after</span> { <span class="prop">content</span>: <span class="val">" (" attr(href) ")"</span>; } <span class="cmt">/* show URLs */</span>
+}</div>
+
+    <div class="print-demo">
+      <h3>📄 This content prints cleanly</h3>
+      <p>The button below is hidden when you print this page (Ctrl+P / Cmd+P). The navbar and fixed indicator also disappear in print mode — only the document content remains.</p>
+      <span class="no-print">🚫 Hidden on Print</span>
+    </div>
+  </section>
+
+  <div style="text-align:center;margin-top:3rem;color:var(--muted);font-size:0.78rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+    CSS Media Queries · BridgeLabz Day 02 · Built by Aaditya
+  </div>
+
+</div><!-- /page -->
+
+
+<script>
+/* ── BURGER MENU ── */
+document.getElementById('burgerBtn').addEventListener('click', function () {
+  const menu = document.getElementById('mobileMenu');
+  menu.classList.toggle('open');
+  this.textContent = menu.classList.contains('open') ? '✕' : '☰';
+});
+
+/* ── LIVE BREAKPOINT INDICATOR ── */
+function updateBreakpoint() {
+  const w = window.innerWidth;
+  const dot   = document.getElementById('bpDot');
+  const label = document.getElementById('bpLabel');
+  const width = document.getElementById('bpWidth');
+  width.textContent = `(${w}px)`;
+
+  if (w >= 1400) {
+    label.textContent = '🖥 Widescreen';
+    dot.style.background = '#9333ea';
+  } else if (w >= 1024) {
+    label.textContent = '💻 Desktop';
+    dot.style.background = '#16a34a';
+  } else if (w >= 768) {
+    label.textContent = '📱 Tablet';
+    dot.style.background = '#2563eb';
+  } else if (w >= 480) {
+    label.textContent = '📱 Mobile';
+    dot.style.background = '#ea580c';
+  } else {
+    label.textContent = '📱 Small Mobile';
+    dot.style.background = '#dc2626';
+  }
+}
+window.addEventListener('resize', updateBreakpoint);
+updateBreakpoint(); // run on load
+</script>
+</body>
+</html>

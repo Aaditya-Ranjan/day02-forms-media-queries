@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HTML5 Forms + Event Listeners – Day 02</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0e0e10;
+      --surface: #18181b;
+      --surface2: #222226;
+      --border: #2e2e35;
+      --text: #e4e4e7;
+      --muted: #71717a;
+      --accent: #22d3ee;   /* cyan */
+      --green: #4ade80;
+      --red: #f87171;
+      --yellow: #facc15;
+      --orange: #fb923c;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--accent); }
+    .topbar-tag { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--muted); background: var(--surface2); padding: 0.3rem 0.8rem; border-radius: 20px; border: 1px solid var(--border); }
+
+    /* ── PAGE ── */
+    .page { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem; display: flex; flex-direction: column; gap: 3rem; }
+
+    /* ── SECTION HEADERS ── */
+    .section-header { margin-bottom: 1.5rem; }
+    .section-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: var(--accent); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .section-title { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; }
+    .section-desc { color: var(--muted); font-size: 0.82rem; margin-top: 0.3rem; }
+
+    /* ── CARD ── */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; }
+
+    /* ── FORM BASE ── */
+    .form-group { margin-bottom: 1.4rem; }
+    label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--muted); margin-bottom: 0.5rem; letter-spacing: 0.04em; }
+    label span.required { color: var(--red); margin-left: 2px; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="url"],
+    input[type="date"],
+    input[type="time"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(34,211,238,0.12);
+    }
+    input.valid { border-color: var(--green); }
+    input.invalid { border-color: var(--red); }
+    input.valid:focus { box-shadow: 0 0 0 3px rgba(74,222,128,0.12); }
+    input.invalid:focus { box-shadow: 0 0 0 3px rgba(248,113,113,0.12); }
+
+    textarea { resize: vertical; min-height: 100px; }
+    select option { background: var(--surface2); }
+
+    /* ── HELPER TEXT ── */
+    .helper { font-size: 0.74rem; margin-top: 0.4rem; display: flex; align-items: center; gap: 0.3rem; }
+    .helper.error { color: var(--red); }
+    .helper.success { color: var(--green); }
+    .helper.info { color: var(--muted); }
+
+    /* ── PASSWORD WRAPPER ── */
+    .input-wrapper { position: relative; }
+    .input-wrapper input { padding-right: 2.8rem; }
+    .toggle-password {
+      position: absolute;
+      right: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0.2rem;
+      transition: color 0.2s;
+    }
+    .toggle-password:hover { color: var(--accent); }
+
+    /* ── PASSWORD STRENGTH ── */
+    .strength-bar { display: flex; gap: 4px; margin-top: 0.5rem; }
+    .strength-seg {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      transition: background 0.3s;
+    }
+    .strength-seg.weak   { background: var(--red); }
+    .strength-seg.medium { background: var(--yellow); }
+    .strength-seg.strong { background: var(--green); }
+    .strength-text { font-size: 0.72rem; margin-top: 0.3rem; }
+
+    /* ── CHAR COUNTER ── */
+    .counter-row { display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem; }
+    .char-count { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--muted); }
+    .char-count.warn { color: var(--yellow); }
+    .char-count.over { color: var(--red); }
+
+    /* ── RANGE SLIDER ── */
+    .range-group { display: flex; align-items: center; gap: 1rem; }
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      outline: none;
+      border: none;
+      padding: 0;
+      box-shadow: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+    }
+    .range-value { font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; color: var(--accent); min-width: 2.5rem; text-align: right; }
+
+    /* ── CHECKBOX & RADIO ── */
+    .check-group, .radio-group { display: flex; flex-direction: column; gap: 0.6rem; }
+    .check-item, .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      cursor: pointer;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    input[type="checkbox"], input[type="radio"] {
+      width: 18px; height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      border: none;
+      box-shadow: none;
+      flex-shrink: 0;
+    }
+
+    /* ── COLOR PICKER ── */
+    .color-row { display: flex; align-items: center; gap: 1rem; }
+    input[type="color"] {
+      width: 48px; height: 48px;
+      border-radius: 8px;
+      padding: 2px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+    }
+    .color-hex { font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; color: var(--accent); }
+
+    /* ── FILE INPUT ── */
+    .file-drop {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .file-drop:hover, .file-drop.dragover {
+      border-color: var(--accent);
+      background: rgba(34,211,238,0.04);
+    }
+    .file-drop input { display: none; }
+    .file-drop-text { font-size: 0.82rem; color: var(--muted); margin-top: 0.4rem; }
+    .file-name { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; color: var(--green); margin-top: 0.5rem; }
+
+    /* ── SEARCH ── */
+    .search-wrapper { position: relative; }
+    .search-wrapper input { padding-left: 2.5rem; }
+    .search-icon { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1rem; pointer-events: none; }
+    .search-results { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; margin-top: 0.5rem; overflow: hidden; display: none; }
+    .search-results.show { display: block; }
+    .search-result-item { padding: 0.6rem 1rem; font-size: 0.82rem; cursor: pointer; transition: background 0.15s; border-bottom: 1px solid var(--border); }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-item:hover { background: var(--border); }
+    .search-result-item mark { background: transparent; color: var(--accent); font-weight: 700; }
+
+    /* ── FORM GRID ── */
+    .form-row { display: flex; gap: 1rem; }
+    .form-row .form-group { flex: 1; }
+
+    /* ── SUBMIT BUTTON ── */
+    .btn-submit {
+      width: 100%;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 0.9rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 0.5rem;
+    }
+    .btn-submit:hover { opacity: 0.88; }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.5rem;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: transform 0.3s, opacity 0.3s;
+      z-index: 999;
+      max-width: 320px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { border-color: var(--green); }
+    #toast.error-toast { border-color: var(--red); }
+
+    /* ── PROGRESS STEPS ── */
+    .steps { display: flex; align-items: center; margin-bottom: 2rem; }
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      position: relative;
+    }
+    .step-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      z-index: 1;
+      transition: background 0.3s;
+    }
+    .step.active .step-dot { background: var(--accent); color: #000; }
+    .step.done .step-dot { background: var(--green); color: #000; }
+    .step-label { font-size: 0.65rem; color: var(--muted); margin-top: 0.4rem; text-align: center; }
+    .step-line { flex: 1; height: 1px; background: var(--border); margin-top: -14px; }
+
+    /* ── LIVE PREVIEW BOX ── */
+    .preview-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text);
+      line-height: 1.8;
+      min-height: 80px;
+    }
+    .preview-box span { color: var(--accent); }
+
+    /* ── REAL-TIME PROFILE CARD ── */
+    .profile-preview {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin-top: 1rem;
+    }
+    .profile-avatar-preview {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #000;
+      flex-shrink: 0;
+    }
+    .profile-preview-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; }
+    .profile-preview-role { font-size: 0.75rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">Day 02 — Forms &amp; Events</div>
+  <div class="topbar-tag">BridgeLabz · HTML5 + JS Event Listeners</div>
+</div>
+
+<div class="page">
+
+  <!-- ════════════════════════════════════════════ -->
+  <!--   FORM 1 — REGISTRATION WITH LIVE VALIDATION  -->
+  <!-- ════════════════════════════════════════════ -->
+  <section>
+    <div class="section-header">
+      <div class="section-label">Use Case 1</div>
+      <div class="section-title">Registration Form — Live Validation</div>
+      <div class="section-desc">Event Listeners: <code>input</code>, <code>blur</code>, <code>focus</code>, <code>submit</code></div>
+    </div>
+
+    <div class="card">
+      <!-- PROGRESS STEPS -->
+      <div class="steps">
+        <div class="step done" id="step1">
+          <div class="step-dot">✓</div>
+          <div class="step-label">Account</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step active" id="step2">
+          <div class="step-dot">2</div>
+          <div class="step-label">Profile</div>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" id="step3">
+          <div class="step-dot">3</div>
+          <div class="step-label">Done</div>
+        </div>
+      </div>
+
+      <form id="registrationForm" novalidate>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name <span class="required">*</span></label>
+            <input type="text" id="firstName" placeholder="Aaditya" autocomplete="off"/>
+            <div class="helper info" id="firstNameHelper">Enter your first name</div>
+          </div>
+          <div class="form-group">
+            <label>Last Name <span class="required">*</span></label>
+            <input type="text" id="lastName" placeholder="Arora" autocomplete="off"/>
+            <div class="helper info" id="lastNameHelper">Enter your last name</div>
+          </div>
+        </div>
+
+        <!-- Live profile preview -->
+        <div class="profile-preview">
+          <div class="profile-avatar-preview" id="avatarPreview">AA</div>
+          <div>
+            <div class="profile-preview-name" id="namePreview">Aaditya Arora</div>
+            <div class="profile-preview-role" id="rolePreview">BridgeLabz Trainee</div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:1.4rem">
+          <label>Email Address <span class="required">*</span></label>
+          <input type="email" id="regEmail" placeholder="aaditya@example.com"/>
+          <div class="helper info" id="emailHelper">We'll never share your email</div>
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="phone" placeholder="+91 98765 43210" maxlength="14"/>
+          <div class="helper info" id="phoneHelper">Format: +91 XXXXX XXXXX</div>
+        </div>
+
+        <div class="form-group">
+          <label>Password <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <input type="password" id="regPassword" placeholder="Create a strong password"/>
+            <button type="button" class="toggle-password" id="togglePwd" title="Show/Hide">👁</button>
+          </div>
+          <!-- Strength meter -->
+          <div class="strength-bar" id="strengthBar">
+            <div class="strength-seg" id="seg1"></div>
+            <div class="strength-seg" id="seg2"></div>
+            <div class="strength-seg" id="seg3"></div>
+            <div class="strength-seg" id="seg4"></div>
+          </div>
+          <div class="helper info strength-text" id="strengthText">Enter a password to see strength</div>
+        </div>
+
+        <div class="form-group">
+          <label>Confirm Password <span class="required">*</span></label>
+          <div class="input-wrapper">
+            <input type="password" id="confirmPassword" placeholder="Repeat your password"/>
+          </div>
+          <div class="helper info" id="confirmHelper">Must match the password above</div>
+        </div>
+
+        <div class="form-group">
+          <label>Role / Batch</label>
+          <select id="role">
+            <option value="">— Select your batch —</option>
+            <option value="java">Java FS · Spring Boot + React</option>
+            <option value="python">Python FS · Django + React</option>
+            <option value="mern">MERN Stack</option>
+            <option value="devops">DevOps</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Date of Birth</label>
+          <input type="date" id="dob"/>
+          <div class="helper info" id="dobHelper">You must be 18+ to register</div>
+        </div>
+
+        <div class="form-group">
+          <label>Terms &amp; Conditions <span class="required">*</span></label>
+          <div class="check-group">
+            <label class="check-item">
+              <input type="checkbox" id="terms"/>
+              I agree to the <u>Terms &amp; Conditions</u>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="newsletter"/>
+              Subscribe to newsletter (optional)
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn" disabled>Create Account →</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!--   FORM 2 — TEXTAREA + CHAR COUNTER           -->
+  <!-- ════════════════════════════════════════════ -->
+  <section>
+    <div class="section-header">
+      <div class="section-label">Use Case 2</div>
+      <div class="section-title">Textarea — Live Character Counter</div>
+      <div class="section-desc">Event Listener: <code>input</code> → counts characters, warns at limit</div>
+    </div>
+    <div class="card">
+      <div class="form-group" style="margin-bottom:0">
+        <label>Your Bio</label>
+        <textarea id="bio" maxlength="280" placeholder="Tell us about yourself in 280 characters..."></textarea>
+        <div class="counter-row">
+          <div class="helper info" id="bioHelper">Write something interesting!</div>
+          <div class="char-count" id="charCount">0 / 280</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!--   FORM 3 — RANGE + NUMBER + COLOR            -->
+  <!-- ════════════════════════════════════════════ -->
+  <section>
+    <div class="section-header">
+      <div class="section-label">Use Case 3</div>
+      <div class="section-title">Range, Number &amp; Color Inputs</div>
+      <div class="section-desc">Event Listener: <code>input</code> → syncs range ↔ number, updates color preview</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:1.8rem;">
+
+      <!-- Range + number sync -->
+      <div class="form-group" style="margin-bottom:0">
+        <label>Font Size (px)</label>
+        <div class="range-group">
+          <input type="range" id="fontRange" min="10" max="60" value="24"/>
+          <input type="number" id="fontNumber" min="10" max="60" value="24" style="width:70px;text-align:center;"/>
+        </div>
+        <p id="fontPreview" style="font-size:24px;margin-top:1rem;color:var(--accent);font-family:'Syne',sans-serif;transition:font-size 0.2s;">Preview Text ✨</p>
+      </div>
+
+      <!-- Color picker -->
+      <div class="form-group" style="margin-bottom:0">
+        <label>Theme Color</label>
+        <div class="color-row">
+          <input type="color" id="colorPicker" value="#22d3ee"/>
+          <div class="color-hex" id="colorHex">#22d3ee</div>
+          <div id="colorSwatch" style="flex:1;height:36px;border-radius:6px;background:#22d3ee;transition:background 0.2s;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!--   FORM 4 — LIVE SEARCH WITH FILTER           -->
+  <!-- ════════════════════════════════════════════ -->
+  <section>
+    <div class="section-header">
+      <div class="section-label">Use Case 4</div>
+      <div class="section-title">Live Search — Filter Results</div>
+      <div class="section-desc">Event Listener: <code>input</code> → filters list in real-time as you type</div>
+    </div>
+    <div class="card">
+      <div class="form-group" style="margin-bottom:0">
+        <label>Search Technologies</label>
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="searchInput" placeholder="Type to search... e.g. 'spring'"/>
+        </div>
+        <div class="search-results" id="searchResults"></div>
+        <div class="helper info" id="searchHelper">Start typing to see results</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!--   FORM 5 — FILE UPLOAD + DRAG & DROP         -->
+  <!-- ════════════════════════════════════════════ -->
+  <section>
+    <div class="section-header">
+      <div class="section-label">Use Case 5</div>
+      <div class="section-title">File Upload — Drag &amp; Drop</div>
+      <div class="section-desc">Event Listeners: <code>change</code>, <code>dragover</code>, <code>dragleave</code>, <code>drop</code></div>
+    </div>
+    <div class="card">
+      <div class="form-group" style="margin-bottom:0">
+        <label>Upload Profile Picture</label>
+        <div class="file-drop" id="fileDrop">
+          <input type="file" id="fileInput" accept="image/*"/>
+          <div style="font-size:2rem;">📁</div>
+          <div class="file-drop-text">Click to browse or <strong>drag &amp; drop</strong> an image here</div>
+          <div class="file-name" id="fileName"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!--   FORM 6 — RADIO + LIVE PREVIEW              -->
+  <!-- ════════════════════════════════════════════ -->
+  <section>
+    <div class="section-header">
+      <div class="section-label">Use Case 6</div>
+      <div class="section-title">Radio Buttons — Live Form Preview</div>
+      <div class="section-desc">Event Listener: <code>change</code> → updates preview panel live</div>
+    </div>
+    <div class="card" style="display:flex;gap:2rem;flex-wrap:wrap;">
+      <div style="flex:1;min-width:220px;">
+        <div class="form-group">
+          <label>Select Plan</label>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="plan" value="free" checked/> Free — ₹0/mo</label>
+            <label class="radio-item"><input type="radio" name="plan" value="pro"/> Pro — ₹499/mo</label>
+            <label class="radio-item"><input type="radio" name="plan" value="team"/> Team — ₹1499/mo</label>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>Preferred Contact</label>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="contact" value="email" checked/> Email</label>
+            <label class="radio-item"><input type="radio" name="contact" value="phone"/> Phone</label>
+            <label class="radio-item"><input type="radio" name="contact" value="whatsapp"/> WhatsApp</label>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:220px;">
+        <label>Live Preview</label>
+        <div class="preview-box" id="radioPreview">
+          <span>Plan:</span> Free (₹0/mo)<br/>
+          <span>Contact:</span> Email
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+  <span id="toastIcon">✅</span>
+  <span id="toastMsg">Success!</span>
+</div>
+
+
+<script>
+/* ═══════════════════════════════════════════
+   UTILITY
+═══════════════════════════════════════════ */
+function setHelper(id, msg, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `helper ${type}`;
+}
+
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').textContent = type === 'success' ? '✅' : '❌';
+  toast.className = `show ${type === 'success' ? 'success' : 'error-toast'}`;
+  setTimeout(() => { toast.className = ''; }, 3500);
+}
+
+/* ═══════════════════════════════════════════
+   USE CASE 1 — REGISTRATION FORM
+═══════════════════════════════════════════ */
+
+// ── NAME → live avatar + preview ──
+function updateNamePreview() {
+  const fn = document.getElementById('firstName').value.trim();
+  const ln = document.getElementById('lastName').value.trim();
+  const full = [fn, ln].filter(Boolean).join(' ') || 'Full Name';
+  const initials = [fn[0], ln[0]].filter(Boolean).join('').toUpperCase() || '?';
+  document.getElementById('namePreview').textContent = full;
+  document.getElementById('avatarPreview').textContent = initials;
+}
+
+['firstName', 'lastName'].forEach(id => {
+  const el = document.getElementById(id);
+
+  el.addEventListener('input', function () {
+    updateNamePreview();
+    const val = this.value.trim();
+    const helper = id + 'Helper';
+    if (val.length === 0) {
+      this.className = '';
+      setHelper(helper, 'This field is required', 'info');
+    } else if (val.length < 2) {
+      this.className = 'invalid';
+      setHelper(helper, '⚠ Too short — min 2 characters', 'error');
+    } else {
+      this.className = 'valid';
+      setHelper(helper, '✓ Looks good!', 'success');
+    }
+    checkSubmitEnable();
+  });
+
+  el.addEventListener('blur', function () {
+    if (!this.value.trim()) {
+      this.className = 'invalid';
+      setHelper(id + 'Helper', '✗ This field cannot be empty', 'error');
+    }
+  });
+});
+
+// ── EMAIL validation ──
+document.getElementById('regEmail').addEventListener('input', function () {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!this.value) {
+    this.className = '';
+    setHelper('emailHelper', 'We\'ll never share your email', 'info');
+  } else if (emailRegex.test(this.value)) {
+    this.className = 'valid';
+    setHelper('emailHelper', '✓ Valid email address', 'success');
+  } else {
+    this.className = 'invalid';
+    setHelper('emailHelper', '⚠ Please enter a valid email', 'error');
+  }
+  checkSubmitEnable();
+});
+
+// ── PHONE formatting ──
+document.getElementById('phone').addEventListener('input', function () {
+  let val = this.value.replace(/[^\d+]/g, '');
+  if (val.length > 3 && !val.startsWith('+')) val = '+91' + val;
+  const phoneRegex = /^\+91\d{10}$/;
+  if (val.length === 0) {
+    this.className = '';
+    setHelper('phoneHelper', 'Format: +91 XXXXX XXXXX', 'info');
+  } else if (phoneRegex.test(val.replace(/\s/g, ''))) {
+    this.className = 'valid';
+    setHelper('phoneHelper', '✓ Valid Indian phone number', 'success');
+  } else {
+    this.className = '';
+    setHelper('phoneHelper', 'Keep typing... e.g. +919876543210', 'info');
+  }
+});
+
+// ── PASSWORD STRENGTH ──
+function getStrength(pw) {
+  let score = 0;
+  if (pw.length >= 8)  score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+  return score;
+}
+
+document.getElementById('regPassword').addEventListener('input', function () {
+  const pw = this.value;
+  const score = getStrength(pw);
+  const segs = ['seg1','seg2','seg3','seg4'];
+  const levels = ['','weak','medium','medium','strong'];
+  const labels = ['','Weak 😟','Fair 😐','Good 🙂','Strong 💪'];
+
+  segs.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.className = 'strength-seg ' + (i < score ? levels[score] : '');
+  });
+
+  setHelper('strengthText',
+    pw.length === 0 ? 'Enter a password to see strength' : labels[score],
+    pw.length === 0 ? 'info' : score <= 1 ? 'error' : score <= 2 ? 'info' : 'success'
+  );
+
+  // also re-check confirm
+  checkConfirm();
+  checkSubmitEnable();
+});
+
+// ── SHOW / HIDE PASSWORD ──
+document.getElementById('togglePwd').addEventListener('click', function () {
+  const inp = document.getElementById('regPassword');
+  const isHidden = inp.type === 'password';
+  inp.type = isHidden ? 'text' : 'password';
+  this.textContent = isHidden ? '🙈' : '👁';
+});
+
+// ── CONFIRM PASSWORD ──
+function checkConfirm() {
+  const pw  = document.getElementById('regPassword').value;
+  const cpw = document.getElementById('confirmPassword').value;
+  const el  = document.getElementById('confirmPassword');
+  if (!cpw) {
+    el.className = '';
+    setHelper('confirmHelper', 'Must match the password above', 'info');
+    return false;
+  }
+  if (pw === cpw) {
+    el.className = 'valid';
+    setHelper('confirmHelper', '✓ Passwords match!', 'success');
+    return true;
+  } else {
+    el.className = 'invalid';
+    setHelper('confirmHelper', '✗ Passwords do not match', 'error');
+    return false;
+  }
+}
+document.getElementById('confirmPassword').addEventListener('input', function () {
+  checkConfirm();
+  checkSubmitEnable();
+});
+
+// ── DOB — age check ──
+document.getElementById('dob').addEventListener('change', function () {
+  const dob = new Date(this.value);
+  const age = Math.floor((Date.now() - dob) / (1000 * 60 * 60 * 24 * 365.25));
+  if (age < 18) {
+    this.className = 'invalid';
+    setHelper('dobHelper', `✗ You must be 18+. You are ${age} years old.`, 'error');
+  } else {
+    this.className = 'valid';
+    setHelper('dobHelper', `✓ Age verified: ${age} years old`, 'success');
+  }
+});
+
+// ── TERMS checkbox → enable submit ──
+document.getElementById('terms').addEventListener('change', checkSubmitEnable);
+
+function checkSubmitEnable() {
+  const fn    = document.getElementById('firstName').value.trim().length >= 2;
+  const ln    = document.getElementById('lastName').value.trim().length >= 2;
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('regEmail').value);
+  const pw    = getStrength(document.getElementById('regPassword').value) >= 2;
+  const conf  = document.getElementById('regPassword').value === document.getElementById('confirmPassword').value && document.getElementById('confirmPassword').value.length > 0;
+  const terms = document.getElementById('terms').checked;
+  document.getElementById('submitBtn').disabled = !(fn && ln && email && pw && conf && terms);
+}
+
+// ── FORM SUBMIT ──
+document.getElementById('registrationForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const name = document.getElementById('firstName').value + ' ' + document.getElementById('lastName').value;
+  showToast(`Welcome aboard, ${name.trim()}! 🎉`, 'success');
+  // Mark step 3 done
+  document.getElementById('step2').className = 'step done';
+  document.getElementById('step2').querySelector('.step-dot').textContent = '✓';
+  document.getElementById('step3').className = 'step active';
+});
+
+
+/* ═══════════════════════════════════════════
+   USE CASE 2 — CHAR COUNTER
+═══════════════════════════════════════════ */
+document.getElementById('bio').addEventListener('input', function () {
+  const len   = this.value.length;
+  const max   = 280;
+  const left  = max - len;
+  const ccEl  = document.getElementById('charCount');
+  ccEl.textContent = `${len} / ${max}`;
+  if (left <= 0) {
+    ccEl.className = 'char-count over';
+    setHelper('bioHelper', '✗ Character limit reached!', 'error');
+  } else if (left <= 30) {
+    ccEl.className = 'char-count warn';
+    setHelper('bioHelper', `⚠ ${left} characters remaining`, 'info');
+  } else {
+    ccEl.className = 'char-count';
+    setHelper('bioHelper', 'Write something interesting!', 'info');
+  }
+});
+
+
+/* ═══════════════════════════════════════════
+   USE CASE 3 — RANGE ↔ NUMBER SYNC
+═══════════════════════════════════════════ */
+const fontRange  = document.getElementById('fontRange');
+const fontNumber = document.getElementById('fontNumber');
+const fontPreview = document.getElementById('fontPreview');
+
+fontRange.addEventListener('input', function () {
+  fontNumber.value = this.value;
+  fontPreview.style.fontSize = this.value + 'px';
+});
+fontNumber.addEventListener('input', function () {
+  let v = Math.min(60, Math.max(10, parseInt(this.value) || 10));
+  fontRange.value  = v;
+  fontPreview.style.fontSize = v + 'px';
+});
+
+// COLOR PICKER
+document.getElementById('colorPicker').addEventListener('input', function () {
+  document.getElementById('colorHex').textContent = this.value;
+  document.getElementById('colorSwatch').style.background = this.value;
+});
+
+
+/* ═══════════════════════════════════════════
+   USE CASE 4 — LIVE SEARCH
+═══════════════════════════════════════════ */
+const techs = [
+  'HTML5', 'CSS3', 'Flexbox', 'CSS Grid', 'JavaScript', 'TypeScript',
+  'React.js', 'Vue.js', 'Node.js', 'Express.js',
+  'Spring Boot', 'Spring Security', 'Spring Data JPA',
+  'Java', 'Python', 'Django', 'MySQL', 'PostgreSQL',
+  'Redis', 'RabbitMQ', 'Docker', 'Git', 'GitHub', 'REST API', 'JWT'
+];
+
+document.getElementById('searchInput').addEventListener('input', function () {
+  const query = this.value.trim().toLowerCase();
+  const resultsEl = document.getElementById('searchResults');
+
+  if (!query) {
+    resultsEl.className = 'search-results';
+    setHelper('searchHelper', 'Start typing to see results', 'info');
+    return;
+  }
+
+  const matches = techs.filter(t => t.toLowerCase().includes(query));
+  if (matches.length === 0) {
+    resultsEl.innerHTML = '<div class="search-result-item" style="color:var(--muted)">No results found</div>';
+    setHelper('searchHelper', `0 results for "${this.value}"`, 'error');
+  } else {
+    resultsEl.innerHTML = matches.map(t => {
+      const hi = t.replace(new RegExp(query, 'gi'), m => `<mark>${m}</mark>`);
+      return `<div class="search-result-item" onclick="pickResult('${t}')">${hi}</div>`;
+    }).join('');
+    setHelper('searchHelper', `${matches.length} result${matches.length > 1 ? 's' : ''} found`, 'success');
+  }
+  resultsEl.className = 'search-results show';
+});
+
+function pickResult(val) {
+  document.getElementById('searchInput').value = val;
+  document.getElementById('searchResults').className = 'search-results';
+  setHelper('searchHelper', `Selected: ${val}`, 'success');
+}
+
+// Close on outside click
+document.addEventListener('click', function (e) {
+  if (!document.getElementById('searchInput').contains(e.target))
+    document.getElementById('searchResults').className = 'search-results';
+});
+
+
+/* ═══════════════════════════════════════════
+   USE CASE 5 — FILE UPLOAD + DRAG & DROP
+═══════════════════════════════════════════ */
+const fileDrop  = document.getElementById('fileDrop');
+const fileInput = document.getElementById('fileInput');
+const fileNameEl = document.getElementById('fileName');
+
+fileDrop.addEventListener('click', () => fileInput.click());
+
+fileInput.addEventListener('change', function () {
+  if (this.files[0]) showFile(this.files[0]);
+});
+
+fileDrop.addEventListener('dragover', function (e) {
+  e.preventDefault();
+  this.classList.add('dragover');
+});
+fileDrop.addEventListener('dragleave', function () {
+  this.classList.remove('dragover');
+});
+fileDrop.addEventListener('drop', function (e) {
+  e.preventDefault();
+  this.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) showFile(file);
+});
+
+function showFile(file) {
+  const kb = (file.size / 1024).toFixed(1);
+  fileNameEl.textContent = `📎 ${file.name} (${kb} KB)`;
+  showToast(`File selected: ${file.name}`, 'success');
+}
+
+
+/* ═══════════════════════════════════════════
+   USE CASE 6 — RADIO LIVE PREVIEW
+═══════════════════════════════════════════ */
+const planPrices = { free: 'Free (₹0/mo)', pro: 'Pro (₹499/mo)', team: 'Team (₹1499/mo)' };
+
+document.querySelectorAll('input[name="plan"], input[name="contact"]').forEach(radio => {
+  radio.addEventListener('change', function () {
+    const plan    = document.querySelector('input[name="plan"]:checked').value;
+    const contact = document.querySelector('input[name="contact"]:checked').value;
+    document.getElementById('radioPreview').innerHTML =
+      `<span>Plan:</span> ${planPrices[plan]}<br/><span>Contact:</span> ${contact.charAt(0).toUpperCase() + contact.slice(1)}`;
+  });
+});
+</script>
+</body>
+</html>
